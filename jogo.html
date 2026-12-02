@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Pega-Estrela</title>
+</head>
+<body style="text-align:center; font-family:sans-serif">
+
+  <h1>⭐ Pega-Estrela ⭐</h1>
+  <p>Use as setas ← → para pegar as estrelas.<br>
+     Pegue 10 estrelas para GANHAR. Se deixar 3 caírem, você PERDE!</p>
+
+  <canvas id="tela" width="400" height="400" style="background:#223"></canvas>
+
+  <script>
+    // Pega a "tela" e o "pincel" para desenhar
+    var tela = document.getElementById("tela");
+    var pincel = tela.getContext("2d");
+
+    // Coisas do jogo
+    var jogadorX = 170;   // posição do jogador
+    var estrelaX = 200;   // posição da estrela (esquerda/direita)
+    var estrelaY = 0;     // posição da estrela (cima/baixo)
+    var pontos = 0;       // PONTUAÇÃO
+    var vidas = 3;        // quantas estrelas podem cair
+    var fim = false;      // o jogo acabou?
+    var mensagem = "";    // "Você ganhou!" ou "Você perdeu!"
+
+    // Quando aperta uma tecla
+    document.onkeydown = function (e) {
+      if (e.key == "ArrowLeft") {
+        jogadorX = jogadorX - 20;
+      }
+      if (e.key == "ArrowRight") {
+        jogadorX = jogadorX + 20;
+      }
+      if (e.key == " " && fim == true) {
+        // Espaço = jogar de novo
+        pontos = 0;
+        vidas = 3;
+        fim = false;
+        novaEstrela();
+      }
+      // Não deixa o jogador sair da tela
+      if (jogadorX < 0) { jogadorX = 0; }
+      if (jogadorX > 340) { jogadorX = 340; }
+    };
+
+    // Coloca uma estrela nova lá em cima
+    function novaEstrela() {
+      estrelaY = 0;
+      estrelaX = Math.floor(Math.random() * 360) + 20;
+    }
+
+    // Esta função roda o jogo toda hora
+    function jogar() {
+      // Limpa a tela
+      pincel.clearRect(0, 0, 400, 400);
+
+      if (fim == false) {
+        // A estrela cai
+        estrelaY = estrelaY + 4;
+
+        // A estrela chegou no chão?
+        if (estrelaY > 350) {
+          // O jogador pegou?
+          if (estrelaX > jogadorX - 20 && estrelaX < jogadorX + 80) {
+            pontos = pontos + 1;
+          } else {
+            vidas = vidas - 1;
+          }
+          novaEstrela();
+        }
+
+        // Ganhou ou perdeu?
+        if (pontos == 10) {
+          fim = true;
+          mensagem = "🎉 Você GANHOU!";
+        }
+        if (vidas == 0) {
+          fim = true;
+          mensagem = "😢 Você PERDEU!";
+        }
+      }
+
+      // Desenha o jogador (um quadrado azul)
+      pincel.fillStyle = "deepskyblue";
+      pincel.fillRect(jogadorX, 370, 60, 20);
+
+      // Desenha a estrela
+      pincel.font = "30px sans-serif";
+      pincel.fillText("⭐", estrelaX, estrelaY);
+
+      // Escreve a pontuação e as vidas
+      pincel.fillStyle = "white";
+      pincel.font = "20px sans-serif";
+      pincel.fillText("Pontos: " + pontos, 10, 25);
+      pincel.fillText("Vidas: " + vidas, 300, 25);
+
+      // Se acabou, mostra a mensagem
+      if (fim == true) {
+        pincel.font = "32px sans-serif";
+        pincel.fillText(mensagem, 90, 180);
+        pincel.font = "18px sans-serif";
+        pincel.fillText("Aperte ESPAÇO para jogar de novo", 80, 220);
+      }
+    }
+
+    // Roda a função jogar() a cada 30 milésimos de segundo
+    setInterval(jogar, 30);
+  </script>
+
+</body>
+</html>
